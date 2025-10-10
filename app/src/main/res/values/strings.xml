@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Capture AR</string>
+    <string name="channel_not_created">Notification Channel not created</string>
 </resources>

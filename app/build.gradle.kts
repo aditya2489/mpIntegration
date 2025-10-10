@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -82,5 +83,6 @@ dependencies {
     implementation("com.clevertap.android:clevertap-android-sdk:7.0.1")
     implementation("com.google.firebase:firebase-messaging:23.0.7")
     implementation("com.android.installreferrer:installreferrer:2.2")
-    implementation("com.google.firebase:firebase-analytics:21.1.1")
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation("com.google.firebase:firebase-analytics")
 }

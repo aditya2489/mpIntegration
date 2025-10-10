@@ -16,7 +16,7 @@ class MApplication : Application() {
 
         ActivityLifecycleCallback.register(this)
         val options = MParticleOptions.builder(this)
-            .credentials("us1-334c8c9d5a8f7946856026ebd850c0cf", "")
+            .credentials("us1-334c8c9d5a8f7946856026ebd850c0cf", "H8k3U-mULqVm9shd1YxPZC-vzKZ50U3icEo6R48eJA2lNPzBafzWsIbewRIYJrC6")
             .environment(MParticle.Environment.Development)
             .logLevel(MParticle.LogLevel.VERBOSE)
             .build()
@@ -27,7 +27,7 @@ class MApplication : Application() {
             apiKey = "us1-334c8c9d5a8f7946856026ebd850c0cf",
             apiSecret = "H8k3U-mULqVm9shd1YxPZC-vzKZ50U3icEo6R48eJA2lNPzBafzWsIbewRIYJrC6"
         )*/
-        setCTInstance()
+        //setCTInstance()
         super.onCreate()
     }
 

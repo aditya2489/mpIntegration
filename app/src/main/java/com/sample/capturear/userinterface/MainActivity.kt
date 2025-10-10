@@ -1,23 +1,31 @@
 package com.sample.capturear.userinterface
 
+import android.annotation.SuppressLint
+import android.app.NotificationManager
 import android.os.Bundle
 import android.util.Log
 import android.widget.Button
 import android.widget.EditText
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.clevertap.android.sdk.CleverTapAPI
+import com.clevertap.android.sdk.PushPermissionResponseListener
+import com.clevertap.android.sdk.inapp.CTLocalInApp
 import com.mparticle.MPEvent
 import com.mparticle.MParticle
 import com.mparticle.identity.IdentityApiRequest
 import com.sample.capturear.R
+import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity() ,PushPermissionResponseListener{
 
     var idt : EditText? = null
     var email : EditText? = null
@@ -33,15 +41,17 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         CleverTapAPI.setDebugLevel(CleverTapAPI.LogLevel.VERBOSE)
-        cleverTapDefaultInstance =
-            CleverTapAPI.getDefaultInstance(applicationContext)
+        cleverTapDefaultInstance = CleverTapAPI.getDefaultInstance(applicationContext)
         cleverTapDefaultInstance = (this.application as MApplication).getCTInstance()
         cleverTapDefaultInstance!!.enableDeviceNetworkInfoReporting(true)
+        cleverTapDefaultInstance!!.registerPushPermissionNotificationResponseListener(this)
+
         getAllViewsInitialised()
         mainScope.launch {
-            delay(2000)
+            delay(4000)
             passMPIDAnonymous()
         }
+        startHandler()
     }
 
     private fun passMPIDAnonymous() {
@@ -124,5 +134,70 @@ class MainActivity : AppCompatActivity() {
             .customAttributes(customAttributes)
             .build()
         MParticle.getInstance()?.logEvent(event)
+    }
+
+    override fun onPushPermissionResponse(accepted: Boolean) {
+
+        if (accepted) {
+            setupPushNotifications()
+        }
+    }
+
+    private fun setupPushNotifications() {
+        try {
+            if (cleverTapDefaultInstance != null) {
+                CleverTapAPI.createNotificationChannelGroup(
+                    applicationContext,
+                    "1234",
+                    "CleverTapPush"
+                )
+                CleverTapAPI.createNotificationChannel(
+                    applicationContext,
+                    "ch111",
+                    "CT-Push",
+                    "Test-Notifications",
+                    NotificationManager.IMPORTANCE_MAX,
+                    "1234",
+                    true
+                )
+            }
+        } catch (e: Exception) {
+            Toast.makeText(this, R.string.channel_not_created, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        cleverTapDefaultInstance?.unregisterPushPermissionNotificationResponseListener(this)
+
+    }
+
+    @OptIn(DelicateCoroutinesApi::class)
+    private fun startHandler() {
+        GlobalScope.launch(Dispatchers.Main) {
+            delay(200)
+            checkAndRequestPushPermission()
+        }
+    }
+    @SuppressLint("RestrictedApi")
+    private fun checkAndRequestPushPermission() {
+
+        if (null != cleverTapDefaultInstance) {
+            if (cleverTapDefaultInstance!!.isPushPermissionGranted) {
+                setupPushNotifications()
+            } else {
+                val builder = CTLocalInApp.builder()
+                    .setInAppType(CTLocalInApp.InAppType.ALERT)
+                    .setTitleText("Get Notified")
+                    .setMessageText("Enable Notification permission")
+                    .followDeviceOrientation(true)
+                    .setPositiveBtnText("Allow")
+                    .setNegativeBtnText("Cancel")
+                    .setFallbackToSettings(true)
+                    .build()
+                cleverTapDefaultInstance!!.promptPushPrimer(builder)
+            }
+        }
+
     }
 }
